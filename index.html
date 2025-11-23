@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Master Pro - Professional Color Palette Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #6366f1;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --secondary: #64748b;
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --surface: #1a202c;
+            --text: #f8fafc;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+        .header {
+            background: var(--surface);
+            padding: 15px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .logo { font-size: 24px; font-weight: 700; color: var(--primary); }
+        .header-right { display: flex; gap: 15px; align-items: center; }
+        .btn-small { padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: rgba(99,102,241,0.1); color: var(--primary); }
+        .theme-toggle { background: none; border: 1px solid var(--secondary); color: var(--text); cursor: pointer; padding: 6px 12px; border-radius: 6px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .card h2 { font-size: 18px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+        label { font-size: 11px; font-weight: 600; color: var(--secondary); text-transform: uppercase; }
+        input, select { padding: 10px; border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; font-size: 13px; background: var(--bg); color: var(--text); }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(99,102,241,0.1); }
+        .color-picker-row { display: flex; gap: 10px; align-items: flex-end; }
+        .color-picker-row .form-group { flex: 1; }
+        .preview { width: 60px; height: 40px; border-radius: 6px; border: 2px solid rgba(0,0,0,0.1); cursor: pointer; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+        .btn { width: 100%; padding: 10px; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin: 12px 0; font-size: 13px; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+        .btn-small-grid { padding: 8px; font-size: 11px; }
+        .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
+        .color-swatch {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 11px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .color-swatch:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.3); }
+        .tabs { display: flex; gap: 0; margin: 12px -20px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-content { display: none; padding: 15px 0; }
+        .tab-content.active { display: block; }
+        .export-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .export-btn {
+            padding: 12px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 6px;
+            background: var(--bg);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .export-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .mockup { background: rgba(99,102,241,0.05); border-radius: 8px; padding: 15px; margin: 12px 0; }
+        .mockup h4 { font-size: 12px; font-weight: 600; color: var(--primary); margin-bottom: 10px; }
+        .mockup-colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .mockup-color { aspect-ratio: 2/1; border-radius: 6px; }
+        .status { position: fixed; top: 80px; right: 20px; background: #10b981; color: white; padding: 10px 15px; border-radius: 6px; font-size: 12px; display: none; animation: slideIn 0.3s ease; z-index: 1000; }
+        .status.show { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .preset-palettes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; max-height: 200px; overflow-y: auto; }
+        .preset-palette {
+            padding: 10px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+        .preset-palette:hover { background: rgba(99,102,241,0.05); border-color: var(--primary); }
+        .preset-colors { display: flex; gap: 4px; margin-top: 6px; }
+        .preset-color { width: 16px; height: 16px; border-radius: 3px; }
+        @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { 
+            .palette { grid-template-columns: repeat(3, 1fr); }
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+            .tabs { margin-left: -15px; margin-right: -15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🎨 Color Master Pro</div>
+        <div class="header-right">
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+            <button class="btn-small btn-secondary" id="loginBtn">Giriş Yap</button>
+            <button class="btn-small btn-primary" id="signupBtn">Kaydol</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main-grid">
+            <!-- LEFT: CONTROLS -->
+            <div>
+                <div class="card">
+                    <h2>🎨 Renk Seç</h2>
+                    
+                    <div class="color-picker-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Ana Renk (HEX)</label>
+                            <input type="text" id="hexInput" value="#6366f1" maxlength="7">
+                        </div>
+                        <input type="color" id="colorPicker" value="#6366f1" class="preview">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sektör / Kategori</label>
+                        <select id="sectorSelect">
+                            <option value="">Tüm Sektörler</option>
+                            <option value="tech">Teknoloji</option>
+                            <option value="health">Sağlık</option>
+                            <option value="finance">Finans</option>
+                            <option value="ecommerce">E-Ticaret</option>
+                            <option value="education">Eğitim</option>
+                            <option value="design">Tasarım</option>
+                            <option value="food">Gıda & Restoran</option>
+                            <option value="travel">Turizm & Seyahat</option>
+                            <option value="real-estate">Gayrimenkul</option>
+                            <option value="sports">Spor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Harmoni Kuralı</label>
+                        <div class="grid-3">
+                            <button class="btn-small btn-secondary" onclick="setHarmony('complementary')" style="background: var(--primary); color: white;">Tamamlayıcı</button>
+                            <button class="btn-small btn-secondary" onclick="setHarmony('analogous')">Komşu</button>
+                            <button class="btn-small btn-secondary" onclick="setHarmony('triadic')">Üçlü</button>
+                            <button class="btn-small btn-secondary" onclick="setHarmony('tetradic')">Dörtlü</button>
+                            <button class="btn-small btn-secondary" onclick="setHarmony('monochromatic')">Mono</button>
+                            <button class="btn-small btn-secondary" onclick="setHarmony('split')">Split</button>
+                        </div>
+                    </div>
+
+                    <button class="btn" id="generateBtn">✨ Renkleri Oluştur</button>
+
+                    <div class="form-group">
+                        <label>Oluşturulan Palet</label>
+                        <div class="palette" id="palette">
+                            <div class="color-swatch" style="background: #6366f1;">#6366f1</div>
+                            <div class="color-swatch" style="background: #ec4899;">#ec4899</div>
+                            <div class="color-swatch" style="background: #06b6d4;">#06b6d4</div>
+                            <div class="color-swatch" style="background: #10b981;">#10b981</div>
+                            <div class="color-swatch" style="background: #f59e0b;">#f59e0b</div>
+                        </div>
+                    </div>
+
+                    <div class="tabs" style="margin: 15px -20px 0;">
+                        <button class="tab-btn active" onclick="switchTab(event, 'export')">📤 Export</button>
+                        <button class="tab-btn" onclick="switchTab(event, 'presets')">💾 Hazır Paletler</button>
+                        <button class="tab-btn" onclick="switchTab(event, 'save')">💾 Kaydet</button>
+                    </div>
+
+                    <div id="export" class="tab-content active" style="padding: 12px 0;">
+                        <div class="export-grid">
+                            <button class="export-btn" id="exportJSON">📋 JSON</button>
+                            <button class="export-btn" id="exportCSS">🎨 CSS</button>
+                            <button class="export-btn" id="exportPNG">🖼️ PNG</button>
+                            <button class="export-btn" id="exportFigma">📐 Figma</button>
+                        </div>
+                    </div>
+
+                    <div id="presets" class="tab-content" style="padding: 12px 0;">
+                        <div class="preset-palettes" id="presetList"></div>
+                    </div>
+
+                    <div id="save" class="tab-content" style="padding: 12px 0;">
+                        <input type="text" placeholder="Palet Adı" id="paletteName" style="width: 100%; margin-bottom: 10px;">
+                        <button class="btn" onclick="savePalette()">💾 Kaydet</button>
+                        <div id="savedList" style="margin-top: 10px; font-size: 12px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: PREVIEW -->
+            <div>
+                <div class="card">
+                    <h2>👁️ Önizleme</h2>
+
+                    <div class="mockup">
+                        <h4>🛋️ İç Tasarım</h4>
+                        <div class="mockup-colors" id="interior">
+                            <div class="mockup-color" style="background: #6366f1;"></div>
+                            <div class="mockup-color" style="background: #ec4899;"></div>
+                            <div class="mockup-color" style="background: #06b6d4;"></div>
+                            <div class="mockup-color" style="background: #10b981;"></div>
+                        </div>
+                    </div>
+
+                    <div class="mockup">
+                        <h4>🏢 Web Tasarımı</h4>
+                        <div style="display: flex; gap: 10px; flex-direction: column;">
+                            <div style="padding: 12px; background: #6366f1; color: white; border-radius: 6px; font-weight: 600; font-size: 12px; text-align: center;">Ana Başlık</div>
+                            <div style="display: flex; gap: 10px;">
+                                <div style="flex: 1; padding: 10px; background: rgba(99,102,241,0.1); border-radius: 6px; font-size: 11px; font-weight: 600; text-align: center;">Buton 1</div>
+                                <div style="flex: 1; padding: 10px; background: rgba(99,102,241,0.05); border: 1px solid rgba(99,102,241,0.3); border-radius: 6px; font-size: 11px; font-weight: 600; text-align: center;">Buton 2</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mockup">
+                        <h4>✓ Erişilebilirlik</h4>
+                        <div style="display: flex; gap: 10px;">
+                            <div style="flex: 1; padding: 8px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 11px; font-weight: 600; text-align: center;">AA ✓</div>
+                            <div style="flex: 1; padding: 8px; background: #dbeafe; color: #0c4a6e; border-radius: 6px; font-size: 11px; font-weight: 600; text-align: center;">AAA ✓</div>
+                        </div>
+                    </div>
+
+                    <div class="mockup">
+                        <h4>📊 Kurumsal Kimlik</h4>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+                            <div style="text-align: center;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 6px; background: #6366f1;"></div>
+                                <span style="font-size: 10px; font-weight: 600;">Logo</span>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="width: 40px; height: 40px; border-radius: 6px; margin: 0 auto 6px; background: #ec4899;"></div>
+                                <span style="font-size: 10px; font-weight: 600;">Aksan</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="status" id="status">✓ Başarıyla Kopyalandı!</div>
+
+    <script>
+        const SECTOR_PALETTES = {
+            tech: [
+                { name: 'Tech Blue', colors: ['#0066cc', '#00d4ff', '#1a1a2e', '#16c784', '#f7931e'] },
+                { name: 'Startup Gradient', colors: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'] },
+                { name: 'AI Modern', colors: ['#2d3748', '#4c63d2', '#fc6c85', '#ffd066', '#00d4aa'] },
+            ],
+            health: [
+                { name: 'Medical Pro', colors: ['#0066cc', '#00c9a7', '#f0ad4e', '#d9534f', '#ffffff'] },
+                { name: 'Wellness', colors: ['#4caf50', '#81c784', '#a5d6a7', '#c8e6c9', '#e8f5e9'] },
+                { name: 'Healthcare', colors: ['#1976d2', '#42a5f5', '#90caf9', '#bbdefb', '#e3f2fd'] },
+            ],
+            finance: [
+                { name: 'Banking Classic', colors: ['#1a1f3a', '#0066cc', '#f0ad4e', '#5cb85c', '#d9534f'] },
+                { name: 'Investment', colors: ['#2c3e50', '#3498db', '#2ecc71', '#e74c3c', '#34495e'] },
+                { name: 'Stock Market', colors: ['#16a085', '#27ae60', '#e74c3c', '#e67e22', '#2c3e50'] },
+            ],
+            ecommerce: [
+                { name: 'Shop Vibrant', colors: ['#ff6b6b', '#ffd93d', '#6bcf7f', '#4d96ff', '#ff9ff3'] },
+                { name: 'Store Pro', colors: ['#e74c3c', '#f39c12', '#27ae60', '#2980b9', '#8e44ad'] },
+                { name: 'Modern Shop', colors: ['#ff6348', '#ffaf40', '#26de81', '#20bf6b', '#20aee3'] },
+            ],
+            education: [
+                { name: 'Learning Path', colors: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b'] },
+                { name: 'Academic', colors: ['#4c63d2', '#1e88e5', '#00acc1', '#43a047', '#fdd835'] },
+                { name: 'University', colors: ['#1a237e', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4'] },
+            ],
+            design: [
+                { name: 'Designer Chic', colors: ['#9c27b0', '#e91e63', '#ff6f00', '#00695c', '#263238'] },
+                { name: 'Creative Hub', colors: ['#ff006e', '#ffbe0b', '#fb5607', '#8338ec', '#3a86ff'] },
+                { name: 'Artistic', colors: ['#d946ef', '#ec4899', '#f43f5e', '#f97316', '#facc15'] },
+            ],
+            food: [
+                { name: 'Appetite', colors: ['#d84315', '#ff6f00', '#ffa726', '#ffb74d', '#fff3e0'] },
+                { name: 'Fresh', colors: ['#2e7d32', '#558b2f', '#689f38', '#9ccc65', '#fff59d'] },
+                { name: 'Gourmet', colors: ['#3e2723', '#5d4037', '#8d6e63', '#d7ccc8', '#f5deb3'] },
+            ],
+            travel: [
+                { name: 'Adventure', colors: ['#00897b', '#0097a7', '#0277bd', '#1565c0', '#283593'] },
+                { name: 'Explorer', colors: ['#d32f2f', '#f57c00', '#fbc02d', '#388e3c', '#00796b'] },
+                { name: 'Wanderlust', colors: ['#ff7043', '#29b6f6', '#66bb6a', '#ffa726', '#ab47bc'] },
+            ],
+            'real-estate': [
+                { name: 'Property Pro', colors: ['#2c3e50', '#3498db', '#95a5a6', '#f39c12', '#e74c3c'] },
+                { name: 'Modern Homes', colors: ['#34495e', '#3498db', '#1abc9c', '#f39c12', '#ecf0f1'] },
+                { name: 'Premium', colors: ['#1a1a2e', '#16213e', '#0f3460', '#e94560', '#16c784'] },
+            ],
+            sports: [
+                { name: 'Champion', colors: ['#d32f2f', '#f57c00', '#fbc02d', '#388e3c', '#0277bd'] },
+                { name: 'Energy', colors: ['#ffeb3b', '#ff6f00', '#d32f2f', '#000000', '#ffffff'] },
+                { name: 'Fitness', colors: ['#ff5252', '#ff9100', '#12b886', '#1971c2', '#666666'] },
+            ],
+        };
+
+        let currentHarmony = 'complementary';
+        let currentColors = ['#6366f1', '#ec4899', '#06b6d4', '#10b981', '#f59e0b'];
+
+        function hexToHsl(hex) {
+            let r = parseInt(hex.slice(1, 3), 16) / 255;
+            let g = parseInt(hex.slice(3, 5), 16) / 255;
+            let b = parseInt(hex.slice(5, 7), 16) / 255;
+            let max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+            if (max === min) h = s = 0;
+            else {
+                let d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                    case g: h = ((b - r) / d + 2) / 6; break;
+                    case b: h = ((r - g) / d + 4) / 6; break;
+                }
+            }
+            return [h * 360, s * 100, l * 100];
+        }
+
+        function hslToHex(h, s, l) {
+            s /= 100; l /= 100;
+            let c = (1 - Math.abs(2 * l - 1)) * s;
+            let x = c * (1 - Math.abs((h / 60) % 2 - 1));
+            let m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+            if (h >= 0 && h < 60) { r = c; g = x; b = 0; }
+            else if (h >= 60 && h < 120) { r = x; g = c; b = 0; }
+            else if (h >= 120 && h < 180) { r = 0; g = c; b = x; }
+            else if (h >= 180 && h < 240) { r = 0; g = x; b = c; }
+            else if (h >= 240 && h < 300) { r = x; g = 0; b = c; }
+            else if (h >= 300 && h < 360) { r = c; g = 0; b = x; }
+            r = Math.round((r + m) * 255).toString(16).padStart(2, '0');
+            g = Math.round((g + m) * 255).toString(16).padStart(2, '0');
+            b = Math.round((b + m) * 255).toString(16).padStart(2, '0');
+            return '#' + r + g + b;
+        }
+
+        function generateColors(hex, rule) {
+            const [h, s, l] = hexToHsl(hex);
+            const colors = [hex];
+            switch(rule) {
+                case 'complementary':
+                    colors.push(hslToHex((h + 180) % 360, s, l));
+                    colors.push(hslToHex((h + 90) % 360, s, l + 10));
+                    colors.push(hslToHex((h + 270) % 360, s, l + 10));
+                    colors.push(hslToHex(h, s / 2, l + 15));
+                    break;
+                case 'analogous':
+                    colors.push(hslToHex((h + 30) % 360, s, l));
+                    colors.push(hslToHex((h - 30 + 360) % 360, s, l));
+                    colors.push(hslToHex((h + 60) % 360, s * 0.8, l + 10));
+                    colors.push(hslToHex((h - 60 + 360) % 360, s * 0.8, l + 10));
+                    break;
+                case 'triadic':
+                    colors.push(hslToHex((h + 120) % 360, s, l));
+                    colors.push(hslToHex((h + 240) % 360, s, l));
+                    colors.push(hslToHex(h, s / 2, l - 10));
+                    colors.push(hslToHex((h + 180) % 360, s / 2, l + 10));
+                    break;
+                case 'tetradic':
+                    colors.push(hslToHex((h + 90) % 360, s, l));
+                    colors.push(hslToHex((h + 180) % 360, s, l));
+                    colors.push(hslToHex((h + 270) % 360, s, l));
+                    colors.push(hslToHex(h, s / 3, l + 15));
+                    break;
+                case 'monochromatic':
+                    colors.push(hslToHex(h, s, l + 20));
+                    colors.push(hslToHex(h, s, l - 20));
+                    colors.push(hslToHex(h, s * 0.5, l + 30));
+                    colors.push(hslToHex(h, s * 0.5, l - 30));
+                    break;
+                case 'split':
+                    colors.push(hslToHex((h + 150) % 360, s, l));
+                    colors.push(hslToHex((h + 210) % 360, s, l));
+                    colors.push(hslToHex((h + 60) % 360, s * 0.8, l + 10));
+                    colors.push(hslToHex((h - 60 + 360) % 360, s * 0.8, l - 10));
+                    break;
+            }
+            return colors;
+        }
+
+        function updatePalette() {
+            const colors = generateColors(document.getElementById('hexInput').value, currentHarmony);
+            currentColors = colors;
+            const paletteEl = document.getElementById('palette');
+            paletteEl.innerHTML = '';
+            colors.forEach(color => {
+                const swatch = document.createElement('div');
+                swatch.className = 'color-swatch';
+                swatch.style.background = color;
+                swatch.textContent = color.toUpperCase();
+                swatch.addEventListener('click', () => copyToClipboard(color));
+                paletteEl.appendChild(swatch);
+            });
+            updatePreview(colors);
+        }
+
+        function updatePreview(colors) {
+            document.getElementById('interior').innerHTML = colors.slice(0, 4).map(c => `<div class="mockup-color" style="background: ${c};"></div>`).join('');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            const status = document.getElementById('status');
+            status.classList.add('show');
+            setTimeout(() => status.classList.remove('show'), 2000);
+        }
+
+        function setHarmony(harmony) {
+            currentHarmony = harmony;
+            document.querySelectorAll('.harmony-grid button').forEach(btn => btn.style.background = '');
+            event.target.style.background = 'var(--primary)';
+            event.target.style.color = 'white';
+            updatePalette();
+        }
+
+        function switchTab(e, tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            e.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+        }
+
+        function savePalette() {
+            const name = document.getElementById('paletteName').value || 'Palet ' + new Date().toLocaleTimeString();
+            const saved = JSON.parse(localStorage.getItem('savedPalettes') || '[]');
+            saved.push({ name, colors: currentColors, date: new Date().toLocaleString() });
+            localStorage.setItem('savedPalettes', JSON.stringify(saved));
+            updateSavedList();
+            document.getElementById('paletteName').value = '';
+        }
+
+        function updateSavedList() {
+            const saved = JSON.parse(localStorage.getItem('savedPalettes') || '[]');
+            document.getElementById('savedList').innerHTML = saved.map((p, i) => `
+                <div style="padding: 8px; background: rgba(0,0,0,0.05); border-radius: 6px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>${p.name}</strong>
+                        <br><small>${p.date}</small>
+                    </div>
+                    <button class="btn-small btn-secondary" onclick="loadPalette(${i})">Yükle</button>
+                </div>
+            `).join('');
+        }
+
+        function loadPalette(idx) {
+            const saved = JSON.parse(localStorage.getItem('savedPalettes') || '[]');
+            currentColors = saved[idx].colors;
+            const palette = document.getElementById('palette');
+            palette.innerHTML = '';
+            currentColors.forEach(color => {
+                const swatch = document.createElement('div');
+                swatch.className = 'color-swatch';
+                swatch.style.background = color;
+                swatch.textContent = color.toUpperCase();
+                swatch.addEventListener('click', () => copyToClipboard(color));
+                palette.appendChild(swatch);
+            });
+            updatePreview(currentColors);
+        }
+
+        function loadPresets() {
+            const sector = document.getElementById('sectorSelect').value;
+            const presets = sector ? SECTOR_PALETTES[sector] || [] : Object.values(SECTOR_PALETTES).flat().slice(0, 5);
+            document.getElementById('presetList').innerHTML = presets.map(p => `
+                <div class="preset-palette" onclick="applyPreset(${JSON.stringify(p.colors).replace(/"/g, '&quot;')})">
+                    <strong style="font-size: 12px;">${p.name}</strong>
+                    <div class="preset-colors">
+                        ${p.colors.map(c => `<div class="preset-color" style="background: ${c};"></div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function applyPreset(colors) {
+            currentColors = colors;
+            const palette = document.getElementById('palette');
+            palette.innerHTML = '';
+            colors.forEach(color => {
+                const swatch = document.createElement('div');
+                swatch.className = 'color-swatch';
+                swatch.style.background = color;
+                swatch.textContent = color.toUpperCase();
+                swatch.addEventListener('click', () => copyToClipboard(color));
+                palette.appendChild(swatch);
+            });
+            updatePreview(colors);
+        }
+
+        // Event Listeners
+        document.getElementById('hexInput').addEventListener('input', updatePalette);
+        document.getElementById('colorPicker').addEventListener('input', e => {
+            document.getElementById('hexInput').value = e.target.value;
+            updatePalette();
+        });
+        document.getElementById('generateBtn').addEventListener('click', updatePalette);
+        document.getElementById('sectorSelect').addEventListener('change', loadPresets);
+
+        document.getElementById('exportJSON').addEventListener('click', () => {
+            const data = { colors: currentColors, date: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'palette.json';
+            a.click();
+        });
+
+        document.getElementById('exportCSS').addEventListener('click', () => {
+            let css = ':root {\n';
+            currentColors.forEach((c, i) => css += `  --color-${i + 1}: ${c};\n`);
+            css += '}';
+            const blob = new Blob([css], { type: 'text/css' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'palette.css';
+            a.click();
+        });
+
+        document.getElementById('loginBtn').addEventListener('click', () => alert('Giriş sayfası (Auth0/Firebase entegrasyonu)'));
+        document.getElementById('signupBtn').addEventListener('click', () => alert('Kayıt sayfası (Auth0/Firebase entegrasyonu)'));
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const theme = document.documentElement.getAttribute('data-theme');
+            document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'light' : 'dark');
+            document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+        });
+
+        // Initialize
+        loadPresets();
+        updateSavedList();
+        updatePalette();
+    </script>
+</body>
+</html>
